@@ -1,0 +1,16 @@
+{
+  "feature_management": {
+    "feature_flags": [
+      {
+        "id": "NewProviderV2",
+        "enabled": true,
+        "conditions": {
+          "client_filters": [
+            { "name": "Microsoft.Percentage", "parameters": { "Value": 10 } }
+          ]
+        }
+      },
+      { "id": "EnableFallbackProvider", "enabled": true }
+    ]
+  }
+}

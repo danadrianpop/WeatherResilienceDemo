@@ -1,0 +1,26 @@
+{
+  "feature_management": {
+    "feature_flags": [
+      {
+        "id": "NewProviderV2",
+        "enabled": true,
+        "conditions": {
+          "client_filters": [
+            {
+              "name": "Microsoft.Targeting",
+              "parameters": {
+                "Audience": {
+                  "Groups": [
+                    { "Name": "BetaTesters", "RolloutPercentage": 100 }
+                  ],
+                  "DefaultRolloutPercentage": 10
+                }
+              }
+            }
+          ]
+        }
+      },
+      { "id": "EnableFallbackProvider", "enabled": true }
+    ]
+  }
+}

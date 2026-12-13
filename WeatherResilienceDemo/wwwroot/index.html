@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132b45">
+  <title>Weather Lab · Polly & Feature Management</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23132b45'/%3E%3Ccircle cx='20' cy='20' r='9' fill='%23f3ca72'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Weather Lab home"><span class="brand-icon" aria-hidden="true">☀</span> WEATHER<span class="brand-light">LAB</span></a>
+    <span class="top-label">Polly <span aria-hidden="true">×</span> Microsoft Feature Management</span>
+    <span class="local-badge">Local PoC</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">EXPERIMENTS WITH RESILIENT SYSTEMS</p><h1>The weather changes.<br>Your app adapts.</h1><p class="intro-copy">Roll out a new provider. Introduce a failure.<br class="desktop-break"> See how each strategy responds.</p></div>
+      <div class="provider-route" aria-label="Provider flow"><div><span class="provider-letter">B</span><strong>WeatherAPI.com</strong><small>New integration · feature flag</small></div><span class="route-arrow" aria-hidden="true">↓ <small>fallback</small></span><div><span class="provider-letter reserve">A</span><strong>OpenWeather</strong><small>Original and fallback provider</small></div></div>
+    </section>
+
+    <div id="app-alert" class="notice" role="status" hidden></div>
+
+    <section class="workspace" aria-label="Experiment configuration and result">
+      <form id="experiment-form" class="panel controls">
+        <div class="panel-heading"><span class="step-number">01</span><h2>Configure the experiment</h2></div>
+        <label for="city">City</label><select id="city" name="city"><option value="bucharest">Bucharest</option></select>
+        <div class="demo-control"><label for="user">Demo user</label><select id="user" name="user"><option value="ana">Ana — BetaTesters</option><option value="visitor">Visitor</option></select></div>
+        <fieldset id="mode-fieldset" class="demo-control"><legend>Data source</legend><div class="segmented"><label><input type="radio" name="mode" value="simulated" checked><span>Simulated</span></label><label><input type="radio" name="mode" value="live"><span>Live</span></label></div></fieldset>
+        <p id="mode-help" class="field-help">Local data and controlled failures. No external APIs are called.</p>
+        <div class="demo-control"><label for="scenario">Scenario</label><select id="scenario" name="scenario"><option value="healthy">Everything works</option><option value="transient">B: two failures, then success</option><option value="slow">B: slow response · 3 seconds</option><option value="unavailable">B: continuously unavailable</option><option value="bothUnavailable">Both providers unavailable</option></select></div>
+        <div class="polly-switch demo-control"><div><label for="resilience">Polly protection</label><small>Retry · Timeout · Circuit Breaker · Fallback</small></div><input id="resilience" name="resilience" type="checkbox" role="switch" checked></div>
+        <div class="form-actions"><button id="run-button" class="button primary" type="submit">Run experiment <span aria-hidden="true">↗</span></button><button id="cancel-button" class="button cancel" type="button" hidden>Cancel</button></div>
+        <p class="field-help">Edit flags in <code>featureflags.json</code>. They are evaluated again for the next request.</p>
+      </form>
+
+      <section class="panel result-panel" aria-labelledby="result-heading">
+        <div class="panel-heading"><span class="step-number">02</span><h2 id="result-heading">Observe the result</h2><span id="result-status" class="status-chip">Ready</span></div>
+        <div id="empty-result" class="empty-result"><div class="weather-symbol" aria-hidden="true">☀</div><h3>Ready for your first experiment</h3><p>Start with Ana and the healthy scenario.<br>Then introduce two failures and follow the retries.</p></div>
+        <div id="weather-result" hidden>
+          <div class="reading-top"><div><p id="reading-city" class="reading-city"></p><p id="reading-time" class="field-help"></p></div><span id="data-mode" class="data-mode"></span></div>
+          <div class="temperature-row"><span id="temperature" class="temperature"></span><span class="temperature-unit">°C</span><span class="small-sun" aria-hidden="true">☀</span></div>
+          <div class="weather-details"><div><span>Humidity</span><strong id="humidity"></strong></div><div><span>Wind</span><strong id="wind"></strong></div><div><span>Result source</span><strong id="final-provider"></strong></div></div>
+        </div>
+        <div id="request-error" class="request-error" role="alert" hidden></div>
+        <div id="request-diagnostics" hidden>
+          <div class="metrics"><div><span>Selected provider</span><strong id="selected-provider"></strong></div><div><span>Total duration</span><strong id="duration"></strong></div><div><span>Attempts A / B</span><strong id="attempts"></strong></div><div><span>Fallback used</span><strong id="fallback"></strong></div></div>
+          <div class="flag-decisions"><span>Decisions for this request</span><div><code>NewProviderV2</code><strong id="new-provider-flag"></strong></div><div><code>EnableFallbackProvider</code><strong id="fallback-flag"></strong></div></div>
+          <p id="scenario-hint" class="field-help"></p>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel circuit-panel demo-control" aria-labelledby="circuit-heading"><div class="panel-heading"><span class="step-number">03</span><h2 id="circuit-heading">Circuit states</h2><button id="refresh-state" class="text-button" type="button">Refresh ↻</button></div><div id="circuits" class="circuits"></div><p class="field-help">Live and Simulated circuits are independent. After the 10-second break, the next request checks for recovery. Refresh to see the latest state.</p></section>
+
+    <section class="panel timeline-panel" aria-labelledby="timeline-heading"><div class="panel-heading"><span class="step-number">04</span><h2 id="timeline-heading">Request timeline</h2><span id="request-id" class="request-id"></span></div><div id="timeline" class="timeline" aria-live="polite"><p class="timeline-placeholder">Events appear here when the request finishes.</p></div></section>
+
+    <section class="panel batch-panel demo-control" aria-labelledby="batch-heading"><div><p class="eyebrow">ROLLOUT EXPERIMENT</p><h2 id="batch-heading">Who gets the new provider?</h2><p>Run 20 simulated requests with the healthy scenario. We count the provider <em>selected</em> by the flag. Percentage can vary; Targeting keeps the selection consistent for the same identity.</p><p id="batch-result" role="status" class="batch-result">Select Visitor to compare the two filter types.</p></div><button id="batch-button" class="button secondary" type="button">Run 20 requests</button></section>
+    <footer><span>A lab for learning and knowledge sharing.</span><span id="credential-status">Checking local configuration…</span></footer>
+  </main>
+</body>
+</html>

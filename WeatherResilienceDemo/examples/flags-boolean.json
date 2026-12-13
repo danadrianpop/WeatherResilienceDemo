@@ -1,0 +1,8 @@
+{
+  "feature_management": {
+    "feature_flags": [
+      { "id": "NewProviderV2", "enabled": true },
+      { "id": "EnableFallbackProvider", "enabled": true }
+    ]
+  }
+}

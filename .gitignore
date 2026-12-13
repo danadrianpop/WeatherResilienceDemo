@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+**/playwright-report/
+**/test-results/
+*.user
+*.suo
+*.log
+.env
+.env.*
+secrets.json
+*.local.json
+artifacts/
