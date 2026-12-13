@@ -1,6 +1,6 @@
 # Weather Lab — Polly and Microsoft Feature Management
 
-Local proof of concept for gradually rolling out a new weather provider and handling dependency failures. A single ASP.NET Core Minimal API project targeting .NET 11, with an HTML/CSS/JavaScript frontend.
+Local proof of concept for gradually rolling out a new weather provider and handling dependency failures. A single ASP.NET Core Web API project targeting .NET 11 serves the controller routes and the HTML/CSS/JavaScript frontend.
 
 - **A — OpenWeather**: the original and fallback provider.
 - **B — WeatherAPI.com**: the new integration.
@@ -89,6 +89,8 @@ Connection errors, Polly timeouts and HTTP 408/429/500/502/503/504 are eligible 
 
 ## API
 
+`WeatherController` handles weather requests and the city catalogue. `DemoController` checks the hosting environment before serving demo state. The controllers handle HTTP requests and responses, while `WeatherService` evaluates feature flags and runs the Polly pipelines.
+
 ```http
 GET /api/cities
 GET /api/weather?city=bucharest&user=ana&mode=simulated&scenario=transient&resilience=true
@@ -99,7 +101,7 @@ Cities: `bucharest`, `cluj`, `iasi`. Demo users: `ana`, `visitor`. Modes: `simul
 
 The response contains `weather`, `error` and `diagnostics`. Diagnostics show the selection, final provider, flags, elapsed time, attempts, circuits and request events. HTTP 400 indicates invalid input; 503 indicates unavailability or invalid Live configuration; 504 indicates a timeout without a successful fallback. No fabricated weather data is returned if both providers fail.
 
-`/api/demo/state`, simulation, demo users and disabling Polly are only available in Development. The application is intended for local use. Demo identities are not authentication. Other environments use Live mode, Polly enabled and the `visitor` user.
+`GET /api/demo/state` returns demo data in Development and HTTP 404 in every other environment. The route is registered in all environments. Simulation, demo users and disabling Polly are only available in Development. The application is intended for local use. Demo identities are not authentication. Other environments use Live mode, Polly enabled and the `visitor` user.
 
 ## Rebuilds and locked files
 
@@ -117,12 +119,13 @@ Tests run offline using WebApplicationFactory, controlled HTTP responses and Fak
 
 ## Recommended study order
 
-1. `Providers`: HTTP integration and data normalisation.
-2. `Features`: the demo user's targeting context.
-3. `Services`: provider selection and request execution.
-4. `Resilience`: strategies and their ordering.
-5. `wwwroot`: presentation of results and events.
-6. The test project: scenarios that document the behaviour.
+1. `Controllers` defines the HTTP routes and request handling.
+2. `Providers` integrates the external APIs and normalises their data.
+3. `Features` supplies the demo user's targeting context.
+4. `Services` selects the provider and executes each request.
+5. `Resilience` defines the Polly strategies and their order.
+6. `wwwroot` presents results and events.
+7. The test project documents behaviour through scenarios.
 
 The implementation plan and stage status are tracked in `PLAN.md`. Explanations and potential project applications are in `docs/LEARNINGS.md`; the presentation guide is in `docs/DEMO.md`. Completed checks and optional browser/Live verification scripts are documented in `docs/VALIDATION.md`.
 

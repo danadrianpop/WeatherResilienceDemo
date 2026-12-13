@@ -1,10 +1,10 @@
 # WeatherResilienceDemo — plan de implementare și învățare
 
-Actualizat: 15 noiembrie 2026. Documentul se adaptează după fiecare etapă.
+Actualizat: 13 decembrie 2026. Documentul se adaptează după fiecare etapă.
 
 ## Obiectiv și decizii
 
-Construim un PoC local ASP.NET Core Minimal API pe .NET 11, cu frontend HTML/CSS/JavaScript în același proiect. OpenWeather este furnizorul A (inițial și rezervă), WeatherAPI.com este B (integrarea nouă). Folosim Polly explicit pentru Retry, Timeout, Circuit Breaker și Fallback și Microsoft Feature Management pentru flag simplu, Percentage și Targeting.
+Construim un PoC local ASP.NET Core Web API cu controllere pe .NET 11, cu frontend HTML/CSS/JavaScript în același proiect. OpenWeather este furnizorul A (inițial și rezervă), WeatherAPI.com este B (integrarea nouă). Folosim Polly explicit pentru Retry, Timeout, Circuit Breaker și Fallback și Microsoft Feature Management pentru flag simplu, Percentage și Targeting.
 
 Lucrăm incremental: fiecare etapă are un rezultat verificabil, explicații și învățăminte. Modul Simulated este independent de chei și internet. Modul Live apelează serviciile reale. Aplicația este un laborator local, fără bază de date, autentificare reală, cloud sau deploy.
 
@@ -16,7 +16,7 @@ Statusuri: Neîncepută / În lucru / Finalizată / Blocată.
 
 | Etapă | Status | Rezultat și criteriu de finalizare |
 | --- | --- | --- |
-| 0. Punctul de pornire | Finalizată | Proiectul existent este Minimal API pe net11.0, cu „Hello World”. SDK și Visual Studio sunt disponibile. |
+| 0. Punctul de pornire | Finalizată | Proiectul a pornit ca Minimal API pe net11.0, cu „Hello World”. SDK și Visual Studio sunt disponibile. |
 | 1. Configurație și structură | Finalizată | Build fără erori/avertismente; chei în User Secrets; teste pentru absența cheilor în răspunsuri și loguri. |
 | 2. Integrările meteo | Finalizată | Maparea și conversiile testate; OpenWeather și WeatherAPI.com au răspuns direct cu HTTP 200 în Live. |
 | 3. Simulator și observabilitate | Finalizată | Cinci scenarii locale, comparație fără/cu Polly, diagnostic și contoare izolate pe cerere. |
@@ -87,6 +87,10 @@ Documentăm în README pornirea și scenariile; în learnings rezultatele, limit
 - 2026-11-15: implementarea și materialele sunt pregătite. Observațiile personale, aplicațiile specifice proiectului echipei și sesiunea efectivă de knowledge sharing nu sunt declarate realizate în avans.
 - 2026-11-15: prima revizie cerută de utilizator — tot proiectul trece în engleză: interfață, mesaje backend, README, ghiduri, scripturi și comentarii. Numai `PLAN.md` rămâne în română; verificările de browser sunt adaptate etichetelor în engleză.
 - 2026-11-15: revizia de limbă verificată — toate cele 35 de teste trec, verificarea Chrome desktop/mobil trece, iar capturile au fost inspectate. Căutarea textelor românești în surse și documentație nu mai identifică apariții în afara acestui plan. Instanța temporară de test a fost oprită pentru a permite rebuild-ul în Visual Studio.
+- 2026-12-13 — Am mutat rutele din `Program.cs` în `WeatherController` și `DemoController`. Păstrăm URL-urile, validarea și codurile HTTP. Configurăm serializarea JSON în MVC pentru a păstra valorile enum ca șiruri camelCase. Ruta demo este înregistrată doar în Development. `WeatherService` continuă să evalueze flag-urile și să ruleze strategiile Polly.
+- 2026-12-13 — Au trecut toate cele 36 de teste ale soluției. Am adăugat o verificare pentru răspunsul JSON al catalogului de orașe și am verificat explicit formatul valorilor enum folosite de interfață. Testul pentru Production confirmă răspunsul `404` la ruta demo.
+- 2026-12-13 — Am mutat verificarea `IsDevelopment()` în acțiunea din `DemoController` și am eliminat providerul care excludea controllerul la pornire. Ruta `GET /api/demo/state` rămâne înregistrată în toate mediile. Acțiunea livrează datele demo în Development și răspunde cu HTTP `404` în celelalte medii.
+- 2026-12-13 — Toate cele 36 de teste au trecut după simplificare. Testele confirmă că acțiunea livrează starea demo în Development și răspunde cu `404` în Production.
 
 ## Următorul pas de învățare
 

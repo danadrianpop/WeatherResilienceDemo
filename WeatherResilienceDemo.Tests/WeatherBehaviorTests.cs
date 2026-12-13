@@ -7,6 +7,19 @@ namespace WeatherResilienceDemo.Tests;
 public sealed class WeatherBehaviorTests
 {
     [Fact]
+    public async Task Cities_route_returns_the_catalog_as_json()
+    {
+        await using var app = new TestApplication();
+        using var client = app.Client();
+        using var response = await client.GetAsync("/api/cities");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        var cities = JsonSerializer.Deserialize<City[]>(await response.Content.ReadAsStringAsync(), TestApplication.Json);
+        Assert.Equal(new[] { "bucharest", "cluj", "iasi" }, cities!.Select(city => city.Id));
+    }
+
+    [Fact]
     public async Task Healthy_request_returns_new_provider_and_one_attempt()
     {
         await using var app = new TestApplication();
@@ -14,6 +27,9 @@ public sealed class WeatherBehaviorTests
         var (http, data) = await app.QueryAsync(client);
         Assert.Equal(HttpStatusCode.OK, http.StatusCode);
         Assert.Equal(WeatherProviderId.WeatherApi, data.Weather!.Provider);
+        using var json = JsonDocument.Parse(await http.Content.ReadAsStringAsync());
+        Assert.Equal("weatherApi", json.RootElement.GetProperty("weather").GetProperty("provider").GetString());
+        Assert.Equal("simulated", json.RootElement.GetProperty("diagnostics").GetProperty("mode").GetString());
         Assert.Equal(1, data.Diagnostics.Attempts["WeatherApi"]);
         Assert.False(data.Diagnostics.FallbackUsed);
         Assert.Equal(0, app.WeatherApiHandler.Calls);
