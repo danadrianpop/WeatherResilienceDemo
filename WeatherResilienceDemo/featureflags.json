@@ -1,26 +1,25 @@
-{
-  "feature_management": {
-    "feature_flags": [
-      {
-        "id": "NewProviderV2",
-        "enabled": true,
-        "conditions": {
-          "client_filters": [
-            {
-              "name": "Microsoft.Targeting",
-              "parameters": {
-                "Audience": {
-                  "Groups": [
-                    { "Name": "BetaTesters", "RolloutPercentage": 100 }
-                  ],
-                  "DefaultRolloutPercentage": 10
-                }
-              }
-            }
-          ]
-        }
-      },
-      { "id": "EnableFallbackProvider", "enabled": true }
-    ]
-  }
+﻿{
+    "feature_management":  {
+                               "feature_flags":  [
+                                                     {
+                                                         "id":  "NewProviderV2",
+                                                         "enabled":  true,
+                                                         "conditions":  {
+                                                                            "client_filters":  [
+                                                                                                   {
+                                                                                                       "name":  "Microsoft.TimeWindow",
+                                                                                                       "parameters":  {
+                                                                                                                          "Start":  "Sun, 13 Dec 2026 17:44:41 GMT",
+                                                                                                                          "End":  "Sun, 13 Dec 2026 17:45:41 GMT"
+                                                                                                                      }
+                                                                                                   }
+                                                                                               ]
+                                                                        }
+                                                     },
+                                                     {
+                                                         "id":  "EnableFallbackProvider",
+                                                         "enabled":  true
+                                                     }
+                                                 ]
+                           }
 }

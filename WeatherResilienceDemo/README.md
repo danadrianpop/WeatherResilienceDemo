@@ -56,7 +56,7 @@ The active configuration is `featureflags.json`, using the `feature_management` 
 | NewProviderV2 | Select A | Select B if the configured filters allow it |
 | EnableFallbackProvider | No fallback provider for B | B can call A after an eligible failure |
 
-Complete examples are provided in `examples/flags-boolean.json`, `examples/flags-percentage.json` and `examples/flags-targeting.json`. Copy an example into the active file. Only `featureflags.json` is watched for changes.
+The [examples directory](examples/) contains complete configurations for Boolean flags, Percentage, Targeting, group exclusion, combined Targeting and Percentage, and TimeWindow. Copy an example into `featureflags.json`, which the application watches for changes.
 
 ```powershell
 Copy-Item -LiteralPath examples/flags-percentage.json -Destination featureflags.json
@@ -66,7 +66,53 @@ Copy-Item -LiteralPath examples/flags-percentage.json -Destination featureflags.
 - **Percentage:** approximately 10% of evaluations select B, not exactly two out of 20. The batch button is only available in Simulated mode and counts the selected provider rather than the final provider.
 - **Targeting:** Ana belongs to BetaTesters, with a 100% rollout. Visitor participates in the default 10% rollout, with consistent selection based on identity. Repeated requests from the same user do not reproduce the Percentage distribution.
 
-Targeting is the default. Percentage and Targeting are demonstrated separately. Flags are evaluated once per request; retries and fallback do not reevaluate the provider selection. Changing a flag does not interrupt an in-flight request.
+Targeting is the default. Flags are evaluated once per request, and the same provider selection is used throughout retries and fallback. Changes to a flag apply to subsequent requests after configuration reload.
+
+### Targeting with a group exclusion
+
+The exclusion example sets the default rollout to 100% and excludes `BetaTesters`. The exclusion takes precedence over the default rollout. To try it, run this command from the application directory. It replaces the active configuration, so keep a copy first if you want to restore your current settings.
+
+```powershell
+Copy-Item -LiteralPath examples/flags-targeting-exclusion.json -Destination featureflags.json
+```
+
+In Development, select **Simulated** and **Everything works**. Run the experiment once as each demo user and compare **Selected provider**.
+
+| Demo user | NewProviderV2 | Selected provider |
+| --- | --- | --- |
+| Ana — BetaTesters | false | OpenWeather (A) |
+| Visitor | true | WeatherAPI.com (B) |
+
+### Combining Targeting and Percentage
+
+The [combined example](examples/flags-targeting-percentage.json) uses `requirement_type: Any`. Targeting includes all members of `BetaTesters`. Requests that do not match Targeting go through the 50% Percentage filter.
+
+From the application directory, activate the example by copying it over `featureflags.json`.
+
+```powershell
+Copy-Item -LiteralPath examples/flags-targeting-percentage.json -Destination featureflags.json
+```
+
+In Development, select **Simulated** and click **Run 20 requests** once as Ana and once as Visitor. Ana should show **Selected B: 20**. Each Visitor request has a 50% chance of selecting B, so the count can vary from batch to batch.
+
+### Scheduling a rollout with TimeWindow
+
+The [TimeWindow example](examples/flags-time-window.json) selects WeatherAPI.com (B) from `Start` up to but excluding `End`. Before and after that interval it selects OpenWeather (A). The filter uses the server clock. A start alone schedules activation, and an end alone schedules expiration.
+
+The example contains fixed UTC dates. To create a one-minute window starting 30 seconds from now, run these commands from the application directory. Keep a copy of your active flags if you want to restore them afterwards.
+
+```powershell
+$config = Get-Content -LiteralPath examples/flags-time-window.json -Raw | ConvertFrom-Json
+$rollout = $config.feature_management.feature_flags | Where-Object id -eq 'NewProviderV2'
+$window = $rollout.conditions.client_filters[0].parameters
+$start = [DateTimeOffset]::UtcNow.AddSeconds(30)
+$window.Start = $start.ToString('r')
+$window.End = $start.AddMinutes(1).ToString('r')
+$config | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath featureflags.json -Encoding utf8
+$window | Format-List Start, End
+```
+
+In Development, choose **Simulated** and **Everything works**. With either demo user, click **Run experiment** before, during and after the printed interval and compare **Selected provider**. Each new request evaluates the current time, so the selection changes from A to B and back to A as the window passes.
 
 ## Polly strategy order
 

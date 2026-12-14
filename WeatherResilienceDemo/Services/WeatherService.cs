@@ -19,7 +19,9 @@ public sealed class WeatherService(IVariantFeatureManagerSnapshot featureManager
         // Percentage must not choose a different provider during a retry.
         var features = new FeatureDecisions(await featureManager.IsEnabledAsync("NewProviderV2"),
             await featureManager.IsEnabledAsync("EnableFallbackProvider"));
-        var selected = features.NewProviderV2 ? WeatherProviderId.WeatherApi : WeatherProviderId.OpenWeather;
+        var selected = features.NewProviderV2 
+            ? WeatherProviderId.WeatherApi 
+            : WeatherProviderId.OpenWeather;
         var execution = new WeatherExecution(query, features, requestId);
         execution.Add("FeatureManagement", "selection", $"Selected provider: {selected}. This decision remains unchanged for the current request.");
         execution.FallbackAction = token => ExecuteProviderAsync(WeatherProviderId.OpenWeather, execution, token);

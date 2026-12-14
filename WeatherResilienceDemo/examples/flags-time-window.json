@@ -1,0 +1,22 @@
+{
+  "feature_management": {
+    "feature_flags": [
+      {
+        "id": "NewProviderV2",
+        "enabled": true,
+        "conditions": {
+          "client_filters": [
+            {
+              "name": "Microsoft.TimeWindow",
+              "parameters": {
+                "Start": "Mon, 14 Dec 2026 08:00:00 GMT",
+                "End": "Mon, 14 Dec 2026 08:15:00 GMT"
+              }
+            }
+          ]
+        }
+      },
+      { "id": "EnableFallbackProvider", "enabled": true }
+    ]
+  }
+}

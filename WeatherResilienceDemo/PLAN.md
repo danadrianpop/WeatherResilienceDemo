@@ -96,8 +96,10 @@ Documentăm în README pornirea și scenariile; în learnings rezultatele, limit
 
 Parcurgem împreună etapa 2: `IWeatherProvider`, clienții HTTP și conversia răspunsurilor. Continuăm cu experimentele din `docs/DEMO.md`, completăm observațiile din `docs/LEARNINGS.md` și alegem aplicațiile concrete în proiectul vostru. Rezultatele verificărilor sunt în `docs/VALIDATION.md`.
 
-## Extensii ulterioare
+## Extensii
 
-TimeWindow, variante, filtru personalizat, hedging, limitarea concurenței, cache și Azure App Configuration. Nu fac parte din versiunea inițială.
+Am adăugat un exemplu `Microsoft.TimeWindow` pentru `NewProviderV2`. README-ul explică modul de testare înainte, în timpul și după interval.
+
+Variantele, filtrul personalizat, hedging-ul, limitarea concurenței, cache-ul și Azure App Configuration rămân extensii ulterioare.
 
 După fiecare etapă actualizăm statusul, dovezile, învățămintele și următorul pas. Schimbările de scop se înregistrează aici, cu motiv și impact.
